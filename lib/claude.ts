@@ -87,9 +87,28 @@ const TOOLS: Anthropic.Tool[] = [
     },
   },
   {
+    name: 'resolve_chat',
+    description:
+      'Close the chat because the customer is sorted and needs nothing more from staff: e.g. they say thanks after getting ' +
+      'the info or link they wanted, will order online themselves, or are just browsing. Not for spam (use close_junk), ' +
+      'and never when they want to buy through a consultant, have a problem, or asked something still unanswered.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        reason: { type: 'string', description: 'Short reason for staff, e.g. "got the link, will order online"' },
+        message_to_customer: {
+          type: 'string',
+          description: 'A short, friendly goodbye. Say they can message here any time if they need help.',
+        },
+      },
+      required: ['reason', 'message_to_customer'],
+    },
+  },
+  {
     name: 'close_junk',
     description:
-      'Close the chat without involving staff: spam, wrong numbers, or a message like "ok", "thanks" or an emoji with nothing to answer.',
+      'Close as junk: spam, wrong numbers, or an "ok" or emoji as the very first message with nothing to answer. ' +
+      'If a real customer is simply done after you helped, use resolve_chat instead.',
     input_schema: {
       type: 'object',
       properties: { reason: { type: 'string' } },
@@ -175,6 +194,13 @@ async function ask(
         messageToCustomer:
           input.message_to_customer ?? 'Thanks! A Sunrose consultant will continue this chat shortly.',
         visitBranches,
+      };
+    }
+    if (toolUse.name === 'resolve_chat') {
+      return {
+        type: 'resolve',
+        reason: input.reason ?? '',
+        messageToCustomer: input.message_to_customer ?? 'Glad we could help! Message us here any time if you need anything else.',
       };
     }
     if (toolUse.name === 'close_junk') {
