@@ -1,6 +1,9 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { CATEGORIES, type Category, type Decision, type HandOverReason, type Turn } from './types';
 import { LOCATION_KEYS, type LocationKey } from '@/config/locations';
+import { findProducts } from './products';
+
+const MAX_SEARCH_ROUNDS = 2;
 
 const MODEL = process.env.CLAUDE_MODEL ?? 'claude-haiku-5-5';
 
@@ -26,78 +29,126 @@ export async function decide(system: string, rightNow: string, turns: Turn[]): P
   throw new Error('Claude returned no text and no tool call (twice)');
 }
 
+const TOOLS: Anthropic.Tool[] = [
+  {
+    name: 'find_product',
+    description:
+      'Search the Sunrose website (sunrose.co.za) for products, to send the customer real product links and online prices. ' +
+      'Use a short search like "slush machine", "cake display 1600" or "chromium air conditioner". ' +
+      'Not for hardware, paint or building products (they are not on this website).',
+    input_schema: {
+      type: 'object',
+      properties: { query: { type: 'string', description: '2-5 words' } },
+      required: ['query'],
+    },
+  },
+  {
+    name: 'hand_over',
+    description:
+      'Hand the conversation to a Sunrose salesperson. Use once the customer has answered your details question, ' +
+      'or immediately if they ask for a person, are unhappy, have a fault/return, or you are unsure.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        reason: {
+          type: 'string',
+          enum: ['lead', 'after_sales', 'order_status', 'bulk_order', 'asked_for_person', 'unsure', 'unknown_deal'],
+          description:
+            'lead = buying enquiry; after_sales = fault, spare part, return or refund; order_status = existing order or delivery; ' +
+            'bulk_order = large quantity, trade or wholesale; unknown_deal = a deal or price (e.g. seen on Facebook) not in the knowledge.',
+        },
+        category: {
+          type: 'string',
+          enum: [...CATEGORIES],
+          description: 'The product range label from the knowledge (e.g. snowbros for fridges and freezers).',
+        },
+        customer_name: { type: 'string' },
+        product: { type: 'string' },
+        quantity: { type: 'string' },
+        use: { type: 'string', description: 'home or business' },
+        summary: { type: 'string', description: 'One or two sentences for the salesperson.' },
+        message_to_customer: {
+          type: 'string',
+          description:
+            'Short message telling the customer what happens next. If Sunrose is OPEN: a consultant will continue the chat. ' +
+            'If CLOSED: the team is closed and a consultant will reply at the next opening time (say when). Never say "now" or "shortly" when closed. ' +
+            'Do NOT include addresses, phone numbers or map links: the system adds the visit-or-call details for visit_branches automatically.',
+        },
+        visit_branches: {
+          type: 'array',
+          items: { type: 'string', enum: [...LOCATION_KEYS] },
+          maxItems: 2,
+          description:
+            'Which branch details to show the customer for visiting or calling (see "Which branch to show" in the instructions). ' +
+            'online = no branch nearby, show the online order line.',
+        },
+      },
+      required: ['reason', 'category', 'summary', 'message_to_customer', 'visit_branches'],
+    },
+  },
+  {
+    name: 'close_junk',
+    description:
+      'Close the chat without involving staff: spam, wrong numbers, or a message like "ok", "thanks" or an emoji with nothing to answer.',
+    input_schema: {
+      type: 'object',
+      properties: { reason: { type: 'string' } },
+      required: ['reason'],
+    },
+  },
+];
+
 async function ask(
   system: string,
   rightNow: string,
   turns: Turn[],
   forceTool: boolean,
 ): Promise<Decision | null> {
-  const res = await getClient().messages.create({
-    model: MODEL,
-    max_tokens: 700,
-    system: [
-      { type: 'text', text: system, cache_control: { type: 'ephemeral' } },
-      { type: 'text', text: rightNow },
-    ],
-    messages: turns,
-    tools: [
-      {
-        name: 'hand_over',
-        description:
-          'Hand the conversation to a Sunrose salesperson. Use once the customer has answered your details question, ' +
-          'or immediately if they ask for a person, are unhappy, have a fault/return, or you are unsure.',
-        input_schema: {
-          type: 'object',
-          properties: {
-            reason: {
-              type: 'string',
-              enum: ['lead', 'after_sales', 'order_status', 'bulk_order', 'asked_for_person', 'unsure', 'unknown_deal'],
-              description:
-                'lead = buying enquiry; after_sales = fault, spare part, return or refund; order_status = existing order or delivery; ' +
-                'bulk_order = large quantity, trade or wholesale; unknown_deal = a deal or price (e.g. seen on Facebook) not in the knowledge.',
-            },
-            category: {
-              type: 'string',
-              enum: [...CATEGORIES],
-              description: 'The product range label from the knowledge (e.g. snowbros for fridges and freezers).',
-            },
-            customer_name: { type: 'string' },
-            product: { type: 'string' },
-            quantity: { type: 'string' },
-            use: { type: 'string', description: 'home or business' },
-            summary: { type: 'string', description: 'One or two sentences for the salesperson.' },
-            message_to_customer: {
-              type: 'string',
-              description:
-                'Short message telling the customer what happens next. If Sunrose is OPEN: a consultant will continue the chat. ' +
-                'If CLOSED: the team is closed and a consultant will reply at the next opening time (say when). Never say "now" or "shortly" when closed. ' +
-                'Do NOT include addresses, phone numbers or map links: the system adds the visit-or-call details for visit_branches automatically.',
-            },
-            visit_branches: {
-              type: 'array',
-              items: { type: 'string', enum: [...LOCATION_KEYS] },
-              maxItems: 2,
-              description:
-                'Which branch details to show the customer for visiting or calling (see "Which branch to show" in the instructions). ' +
-                'online = no branch nearby, show the online order line.',
-            },
-          },
-          required: ['reason', 'category', 'summary', 'message_to_customer', 'visit_branches'],
-        },
-      },
-      {
-        name: 'close_junk',
-        description:
-          'Close the chat without involving staff: spam, wrong numbers, or a message like "ok", "thanks" or an emoji with nothing to answer.',
-        input_schema: {
-          type: 'object',
-          properties: { reason: { type: 'string' } },
-          required: ['reason'],
-        },
-      },
-    ],
-    ...(forceTool ? { tool_choice: { type: 'any' as const } } : {}),
-  });
+  const messages: Anthropic.MessageParam[] = turns.map((t) => ({ role: t.role, content: t.content }));
+  let res!: Anthropic.Message;
+
+  for (let round = 0; ; round++) {
+    const canSearch = round < MAX_SEARCH_ROUNDS;
+    res = await getClient().messages.create({
+      model: MODEL,
+      max_tokens: 900,
+      system: [
+        { type: 'text', text: system, cache_control: { type: 'ephemeral' } },
+        { type: 'text', text: rightNow },
+      ],
+      messages,
+      tools: canSearch ? TOOLS : TOOLS.filter((t) => t.name !== 'find_product'),
+      ...(forceTool ? { tool_choice: { type: 'any' as const } } : {}),
+    });
+
+    // Product searches: run them, give Claude the results, and ask again.
+    const searches = res.content.filter(
+      (b): b is Anthropic.ToolUseBlock => b.type === 'tool_use' && b.name === 'find_product',
+    );
+    const final = res.content.some((b) => b.type === 'tool_use' && b.name !== 'find_product');
+    if (!searches.length || final || !canSearch) break;
+
+    messages.push({ role: 'assistant', content: res.content });
+    const results = await Promise.all(
+      searches.map(async (b) => {
+        const query = String((b.input as { query?: unknown })?.query ?? '');
+        const found = await findProducts(query);
+        console.log(`[bot] product search "${query}": ${found.results.length} result(s)`);
+        return {
+          type: 'tool_result' as const,
+          tool_use_id: b.id,
+          content: JSON.stringify({
+            ...found,
+            note:
+              'Only share these exact links. Prices are online prices and may vary by branch. ' +
+              'If results is empty, share search_page_url instead.',
+            search_page_url: found.searchPageUrl,
+          }),
+        };
+      }),
+    );
+    messages.push({ role: 'user', content: results });
+  }
 
   const toolUse = res.content.find((block) => block.type === 'tool_use');
   if (toolUse && toolUse.type === 'tool_use') {
