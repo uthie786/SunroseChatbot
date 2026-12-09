@@ -45,4 +45,5 @@ export type Decision =
       messageToCustomer: string;
       visitBranches?: LocationKey[]; // branches to show for visiting or calling
     }
-  | { type: 'close_junk'; reason: string };
+  | { type: 'close_junk'; reason: string }
+  | { type: 'resolve'; reason: string; messageToCustomer: string }; // customer is sorted, no staff needed
