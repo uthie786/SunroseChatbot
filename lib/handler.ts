@@ -179,6 +179,9 @@ export async function handleEvent(body: ChatwootEvent) {
     } else if (decision.type === 'hand_over') {
       await handOver(conversationId, branch, decision);
       log(`handed over (${decision.reason}, ${decision.category})`);
+    } else if (decision.type === 'resolve') {
+      await resolveSelfServed(conversationId, history, decision.messageToCustomer, decision.reason);
+      log('resolved: customer sorted (self-served)');
     } else {
       await closeJunk(conversationId);
       log('closed as junk');
@@ -278,6 +281,19 @@ async function passToStaffSilently(conversationId: number, branch: Branch) {
   );
   await setStatus(conversationId, 'open');
   await assignBranch(conversationId, branch).catch((e) => console.error('[bot] assign failed:', e));
+}
+
+// Customer got what they needed (often a website link) and doesn't need staff.
+async function resolveSelfServed(conversationId: number, history: CwMessage[], message: string, reason: string) {
+  await sendReply(conversationId, message);
+  const labels = ['self-served', ...(botSentLink(history) ? ['link-sent'] : [])];
+  await addLabels(conversationId, labels).catch((e) => console.error('[bot] labels failed:', e));
+  await addPrivateNote(conversationId, `Bot closed this chat: ${reason || 'customer was sorted'}.`).catch(() => undefined);
+  await setStatus(conversationId, 'resolved');
+}
+
+export function botSentLink(history: CwMessage[]) {
+  return history.some((m) => isOutgoing(m) && !m.private && /sunrose(wholesale)?\.co\.za\//i.test(m.content ?? ''));
 }
 
 async function closeJunk(conversationId: number) {
