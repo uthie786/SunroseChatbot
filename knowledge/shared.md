@@ -52,6 +52,12 @@ Branch prices may vary. Stock can change; a consultant confirms.
 - Insulated panels special: R1,250 to R1,899
 - Business combos: Butcher Essentials R60,999; Ice Cream & Snack R34,499; Bakery R17,999; Butcher Starter from R17,899; Mobile Freezer & MQC Meat Bandsaw R51,999; Butchery Equipment from R79,999
 
+## Deal page links
+
+Website pages for deals and combos (from Sunrose). Share these exact links when a customer asks about the deal.
+
+- Ice Cream Shop on Wheels (Mobile Kitchen Standard, Black November combo), R114,500: https://www.sunrose.co.za/product/ice-cream-shop-on-wheels-mobile-kitchen-standard-black-november-combo/
+
 ## FAQs
 
 - Custom combos: yes, customers can build their own combo around their business; a consultant helps design the setup.
