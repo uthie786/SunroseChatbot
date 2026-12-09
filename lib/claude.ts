@@ -33,8 +33,8 @@ const TOOLS: Anthropic.Tool[] = [
   {
     name: 'find_product',
     description:
-      'Search the Sunrose website (sunrose.co.za) for products, to send the customer real product links and online prices. ' +
-      'Use a short search like "slush machine", "cake display 1600" or "chromium air conditioner". ' +
+      'Search the Sunrose website (sunrose.co.za). Returns matching CATEGORY pages (with product counts and subcategories) ' +
+      'and matching PRODUCTS (name, online price, link). Use a short search like "baking oven", "gas deck oven" or "chromium air conditioner". ' +
       'Not for hardware, paint or building products (they are not on this website).',
     input_schema: {
       type: 'object',
@@ -133,7 +133,9 @@ async function ask(
       searches.map(async (b) => {
         const query = String((b.input as { query?: unknown })?.query ?? '');
         const found = await findProducts(query);
-        console.log(`[bot] product search "${query}": ${found.results.length} result(s)`);
+        console.log(
+          `[bot] product search "${query}": ${found.categories.length} categor(ies), ${found.results.length} product(s)`,
+        );
         return {
           type: 'tool_result' as const,
           tool_use_id: b.id,
@@ -141,7 +143,8 @@ async function ask(
             ...found,
             note:
               'Only share these exact links. Prices are online prices and may vary by branch. ' +
-              'If results is empty, share search_page_url instead.',
+              'Broad request: share the best category link and ask one narrowing question. Specific request: share 1-3 product links. ' +
+              'If there are no categories or products, share search_page_url instead.',
             search_page_url: found.searchPageUrl,
           }),
         };
