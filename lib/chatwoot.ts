@@ -160,3 +160,16 @@ export async function assignTeam(conversationId: number, teamId: number) {
 export async function assignAgent(conversationId: number, assigneeId: number) {
   return cw(`/conversations/${conversationId}/assignments`, ADMIN_TOKEN, 'POST', { assignee_id: assigneeId });
 }
+
+// Pending (bot-owned) conversations in one inbox, newest activity first. Used by the auto-resolve job.
+export async function listPendingConversations(
+  inboxId: number,
+  page = 1,
+): Promise<{ id: number; last_activity_at?: number }[]> {
+  const data = await cw(
+    `/conversations?status=pending&inbox_id=${inboxId}&assignee_type=all&page=${page}`,
+    ADMIN_TOKEN,
+  );
+  const list = data?.data?.payload ?? data?.payload ?? [];
+  return Array.isArray(list) ? list : [];
+}
