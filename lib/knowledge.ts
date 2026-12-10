@@ -33,6 +33,8 @@ export function buildSystemPrompt(branch: Branch): string {
     rules,
     '# Sunrose company knowledge (commercial equipment)',
     readKnowledge('shared.md'),
+    '# Recommendations (discovery questions and what goes well together)',
+    readKnowledge('recommendations.md'),
     '# Hardware, building and decor products',
     readKnowledge('hardware.md'),
     `# ${branch.name} branch knowledge`,
