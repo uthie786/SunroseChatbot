@@ -45,8 +45,9 @@ const TOOLS: Anthropic.Tool[] = [
   {
     name: 'hand_over',
     description:
-      'Hand the conversation to a Sunrose salesperson. Use once the customer has answered your details question, ' +
-      'or immediately if they ask for a person, are unhappy, have a fault/return, or you are unsure.',
+      'Hand the conversation to a Sunrose salesperson, only when a person is really needed (see "When to hand over"): ' +
+      'they want a consultant to help them order or quote, need something you cannot answer, bulk/after-sales/order status, ' +
+      'ask for a person, are unhappy, or you are unsure.',
     input_schema: {
       type: 'object',
       properties: {
