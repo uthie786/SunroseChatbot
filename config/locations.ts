@@ -52,6 +52,31 @@ export const LOCATIONS: Record<LocationKey, Location> = {
 };
 
 // If the AI didn't choose, show the branch this chat belongs to.
+// ---- Temporary closures (holidays etc.) ----
+// While a branch is closed, the "visit or call" block shows the redirect branch instead, with a short notice.
+// Dates are South African dates (YYYY-MM-DD). until: null = until further notice. Delete an entry once it's over.
+type Closure = { key: LocationKey; from: string; until: string | null; redirectTo: LocationKey; notice: string };
+
+export const TEMP_CLOSURES: Closure[] = [
+  {
+    key: 'springfield',
+    from: '2026-12-24',
+    until: '2027-01-04', // first day open again (Monday 4 January 2027)
+    redirectTo: 'overport',
+    notice:
+      'Please note: our Springfield branch (Sunrose Wholesalers) is closed for the holidays and reopens on Monday 4 January, so please order through our Overport branch until then. Online orders are still being processed.',
+  },
+];
+
+function todaySA(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Johannesburg' }).format(new Date()); // YYYY-MM-DD
+}
+
+export function activeClosures(): Closure[] {
+  const today = todaySA();
+  return TEMP_CLOSURES.filter((c) => today >= c.from && (!c.until || today < c.until));
+}
+
 export function defaultLocations(branch: BranchKey, category?: Category): LocationKey[] {
   if (branch === 'johannesburg') return ['johannesburg'];
   if (branch === 'pretoria') return ['pretoria'];
@@ -60,10 +85,20 @@ export function defaultLocations(branch: BranchKey, category?: Category): Locati
 }
 
 export function visitText(keys: LocationKey[], isOpen: boolean): string {
-  const unique = [...new Set(keys)].slice(0, 2);
+  // Swap any branch that's temporarily closed for its redirect branch.
+  const closures = activeClosures();
+  const notices: string[] = [];
+  const swapped = keys.map((k) => {
+    const c = closures.find((x) => x.key === k);
+    if (!c) return k;
+    notices.push(c.notice);
+    return c.redirectTo;
+  });
+  const unique = [...new Set(swapped)].slice(0, 2);
   const showHours = !isOpen && !unique.every((k) => k === 'online');
   const blocks = unique.map((k) => [`*${LOCATIONS[k].title}*`, ...LOCATIONS[k].lines].join('\n'));
   return [
+    ...[...new Set(notices)],
     'Prefer to visit or call?',
     ...blocks,
     showHours ? `Trading hours: ${HOURS}` : '',
