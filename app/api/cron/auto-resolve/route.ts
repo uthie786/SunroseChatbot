@@ -1,41 +1,31 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { BRANCHES_BY_INBOX } from '@/config/branches';
-import {
-  addLabels,
-  addPrivateNote,
-  getConversationStatus,
-  getMessages,
-  isIncoming,
-  isOutgoing,
-  listConversations,
-  setStatus,
-} from '@/lib/chatwoot';
-import { botSentLink } from '@/lib/handler';
+import { addLabels, bulkUpdate, listConversations, setStatus } from '@/lib/chatwoot';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
 // Daily clean-up job (Vercel Cron, see vercel.json). Two rules:
 //
-// 1. QUIET: chats the bot still owns (Pending) where the BOT sent the last message and the customer
+// 1. QUIET: chats the bot still owns (Pending) where the bot sent the last message and the customer
 //    hasn't replied for AUTO_RESOLVE_HOURS (default 24). Labels: no-reply (+ link-sent).
 // 2. STALE: any chat, Pending or Open, with no activity at all for STALE_DAYS (default 7), so old chats
 //    don't pile up and skew the reports. Labels: stale (+ unanswered if the customer spoke last).
 //    Set STALE_INCLUDE_OPEN=false to leave staff (Open) chats alone.
 //
+// It first scans all inboxes (read-only), then closes everything it found with Chatwoot's bulk action,
+// 100 chats per call, so even a backlog of thousands clears in a run or two.
 // Run by hand: /api/cron/auto-resolve?secret=<WEBHOOK_SECRET>  (add &dry=1 to only count, without changing anything)
 const QUIET_HOURS = Number(process.env.AUTO_RESOLVE_HOURS ?? 24);
 const STALE_DAYS = Number(process.env.STALE_DAYS ?? 7);
 const STALE_INCLUDE_OPEN = process.env.STALE_INCLUDE_OPEN !== 'false';
-const MAX_PER_RUN = 200;
-const MAX_PAGES = 20;
-const TIME_LIMIT_MS = 50_000;
+const MAX_PAGES = 80; // 25 chats per page
+const SCAN_TIME_MS = 30_000;
+const TOTAL_TIME_MS = 52_000;
+const BATCH = 100;
 
-type Conv = {
-  id: number;
-  last_activity_at?: number;
-  last_non_activity_message?: { message_type?: number } | null;
-};
+type Msg = { message_type?: number; created_at?: number; private?: boolean; content?: string | null };
+type Conv = { id: number; last_activity_at?: number; last_non_activity_message?: Msg | null; messages?: Msg[] };
 
 function allowed(req: NextRequest) {
   const auth = req.headers.get('authorization');
@@ -44,69 +34,64 @@ function allowed(req: NextRequest) {
   return !!process.env.WEBHOOK_SECRET && secret === process.env.WEBHOOK_SECRET;
 }
 
+// The last real (non-activity) message, from the list data, so we don't need a call per chat.
+function lastMessage(conv: Conv): Msg | undefined {
+  if (conv.last_non_activity_message) return conv.last_non_activity_message;
+  const msgs = (conv.messages ?? []).filter((m) => m.message_type !== 2);
+  return msgs[msgs.length - 1];
+}
+
+const SITE_LINK = /sunrose(wholesale)?\.co\.za\//i;
+
 export async function GET(req: NextRequest) {
   if (!allowed(req)) return NextResponse.json({ ok: false }, { status: 401 });
 
   const started = Date.now();
+  const elapsed = () => Date.now() - started;
   const now = Date.now() / 1000;
   const quietCutoff = now - QUIET_HOURS * 3600;
   const staleCutoff = now - STALE_DAYS * 86400;
   const dryRun = req.nextUrl.searchParams.get('dry') === '1';
-  const counts = { checked: 0, quiet: 0, stale: 0, staleUnanswered: 0 };
-  const outOfTime = () => Date.now() - started > TIME_LIMIT_MS || counts.quiet + counts.stale >= MAX_PER_RUN;
 
-  async function close(id: number, labels: string[], note: string) {
-    if (dryRun) return;
-    await addLabels(id, labels).catch(() => undefined);
-    await addPrivateNote(id, note).catch(() => undefined);
-    await setStatus(id, 'resolved');
-  }
+  // Groups of chats to close, by the labels they get.
+  const groups: Record<string, { labels: string[]; ids: number[] }> = {
+    quiet: { labels: ['no-reply'], ids: [] },
+    quietLink: { labels: ['no-reply', 'link-sent'], ids: [] },
+    stale: { labels: ['stale'], ids: [] },
+    staleUnanswered: { labels: ['stale', 'unanswered'], ids: [] },
+  };
+  let scanned = 0;
+  let scanComplete = true;
 
+  // 1. Scan (read-only).
   const statuses: ('pending' | 'open')[] = STALE_INCLUDE_OPEN ? ['pending', 'open'] : ['pending'];
-
-  for (const inboxId of Object.keys(BRANCHES_BY_INBOX).map(Number)) {
+  scan: for (const inboxId of Object.keys(BRANCHES_BY_INBOX).map(Number)) {
     for (const status of statuses) {
-      for (let page = 1; page <= MAX_PAGES && !outOfTime(); page++) {
+      for (let page = 1; page <= MAX_PAGES; page++) {
+        if (elapsed() > SCAN_TIME_MS) {
+          scanComplete = false;
+          break scan;
+        }
         const convs = (await listConversations(inboxId, status, page).catch((e) => {
-          console.error(`[cron] list inbox ${inboxId} ${status} failed:`, e);
+          console.error(`[cron] list inbox ${inboxId} ${status} p${page} failed:`, e);
           return [];
-        })) as Conv[];
+        })) as unknown as Conv[];
         if (!convs.length) break;
+        scanned += convs.length;
 
         for (const conv of convs) {
-          if (outOfTime()) break;
-          const last = conv.last_activity_at ?? now;
-          if (last > quietCutoff) continue; // active in the last day: leave it
-          counts.checked++;
-          try {
-            // Rule 2: no activity for a week or more.
-            if (last <= staleCutoff) {
-              const customerSpokeLast = conv.last_non_activity_message?.message_type === 0;
-              await close(
-                conv.id,
-                ['stale', ...(customerSpokeLast ? ['unanswered'] : [])],
-                `Auto-resolved: no activity for ${STALE_DAYS}+ days.` +
-                  (customerSpokeLast ? ' The customer sent the last message and may still be waiting for a reply.' : ''),
-              );
-              counts.stale++;
-              if (customerSpokeLast) counts.staleUnanswered++;
-              continue;
-            }
+          const last = conv.last_activity_at;
+          if (!last || last > quietCutoff) continue; // active in the last day
+          const msg = lastMessage(conv);
 
-            // Rule 1: bot-owned chat, bot spoke last, customer quiet for QUIET_HOURS.
-            if (status !== 'pending') continue;
-            const history = await getMessages(conv.id);
-            const lastPublic = [...history].reverse().find((m) => !m.private && (isIncoming(m) || isOutgoing(m)));
-            if (!lastPublic || !isOutgoing(lastPublic) || lastPublic.created_at > quietCutoff) continue;
-            if ((await getConversationStatus(conv.id)) !== 'pending') continue;
-            await close(
-              conv.id,
-              ['no-reply', ...(botSentLink(history) ? ['link-sent'] : [])],
-              `Auto-resolved: no reply from the customer for ${QUIET_HOURS} hours after the bot's last message.`,
-            );
-            counts.quiet++;
-          } catch (e) {
-            console.error(`[cron] conv ${conv.id} failed:`, e);
+          if (last <= staleCutoff) {
+            (msg?.message_type === 0 ? groups.staleUnanswered : groups.stale).ids.push(conv.id);
+            continue;
+          }
+          // Quiet rule: bot-owned, bot (outgoing or template, not a private note) spoke last, a day ago or more.
+          if (status !== 'pending' || !msg || msg.private) continue;
+          if ((msg.message_type === 1 || msg.message_type === 3) && (msg.created_at ?? now) <= quietCutoff) {
+            (SITE_LINK.test(msg.content ?? '') ? groups.quietLink : groups.quiet).ids.push(conv.id);
           }
         }
         if (convs.length < 25) break; // last page
@@ -114,9 +99,41 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  console.log(
-    `[cron] auto-resolve${dryRun ? ' (dry run)' : ''}: checked ${counts.checked}, ` +
-      `quiet ${counts.quiet}, stale ${counts.stale} (${counts.staleUnanswered} unanswered)`,
-  );
-  return NextResponse.json({ ok: true, dryRun, ...counts, finished: !outOfTime() });
+  // 2. Close them in bulk.
+  let closed = 0;
+  let bulkFailed = false;
+  if (!dryRun) {
+    for (const group of Object.values(groups)) {
+      for (let i = 0; i < group.ids.length && elapsed() < TOTAL_TIME_MS; i += BATCH) {
+        const ids = group.ids.slice(i, i + BATCH);
+        try {
+          await bulkUpdate(ids, { addLabels: group.labels, status: 'resolved' });
+          closed += ids.length;
+        } catch (e) {
+          // Bulk not allowed for some reason: fall back to one by one, as many as time allows.
+          if (!bulkFailed) console.error('[cron] bulk action failed, closing one by one:', e);
+          bulkFailed = true;
+          for (const id of ids) {
+            if (elapsed() > TOTAL_TIME_MS) break;
+            await addLabels(id, group.labels).catch(() => undefined);
+            await setStatus(id, 'resolved').then(() => closed++).catch(() => undefined);
+          }
+        }
+      }
+    }
+  }
+
+  const result = {
+    ok: true,
+    dryRun,
+    scanned,
+    scanComplete,
+    quiet: groups.quiet.ids.length + groups.quietLink.ids.length,
+    stale: groups.stale.ids.length + groups.staleUnanswered.ids.length,
+    staleUnanswered: groups.staleUnanswered.ids.length,
+    closed,
+    bulkFailed,
+  };
+  console.log(`[cron] auto-resolve: ${JSON.stringify(result)}`);
+  return NextResponse.json(result);
 }
