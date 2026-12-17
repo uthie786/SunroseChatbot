@@ -166,7 +166,7 @@ export async function listConversations(
   inboxId: number,
   status: 'pending' | 'open',
   page = 1,
-): Promise<{ id: number; last_activity_at?: number }[]> {
+): Promise<Record<string, unknown>[]> {
   const data = await cw(
     `/conversations?status=${status}&inbox_id=${inboxId}&assignee_type=all&page=${page}`,
     ADMIN_TOKEN,
@@ -177,4 +177,16 @@ export async function listConversations(
 
 export function listPendingConversations(inboxId: number, page = 1) {
   return listConversations(inboxId, 'pending', page);
+}
+
+// Bulk update many conversations in one call (what Chatwoot's own "select all" uses).
+// Chatwoot applies it in the background, so changes can take a minute to show.
+export async function bulkUpdate(ids: number[], opts: { addLabels?: string[]; status?: 'resolved' | 'open' }) {
+  if (!ids.length) return;
+  if (opts.addLabels?.length) {
+    await cw('/bulk_actions', ADMIN_TOKEN, 'POST', { type: 'Conversation', ids, labels: { add: opts.addLabels } });
+  }
+  if (opts.status) {
+    await cw('/bulk_actions', ADMIN_TOKEN, 'POST', { type: 'Conversation', ids, fields: { status: opts.status } });
+  }
 }
