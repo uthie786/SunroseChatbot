@@ -10,12 +10,23 @@ Keep it as short bullet points. Anything not written here, the assistant says "a
 - Branches: Durban, Johannesburg and Pretoria (details under Branch locations).
 - Sunrose also offers: distributor applications, installer registration, a points & rewards programme, downloadable product catalogues, and B2B invoices / bulk orders. Details for these are on the website.
 
-## Holiday notice (temporary)
+## Holiday notice (temporary): festive trading hours 2026/27
 
-- Durban Springfield (Sunrose Wholesalers, hardware, building and decor) and Maestro Paints (same premises, 9 Maplefield Place) are CLOSED for the holidays from Wednesday 24 December 2026 and reopen on Monday 4 January 2027.
-  While it's closed, direct those customers to the Durban Overport branch for orders (280 Felix Dlamini Rd, Overport, call 072 558 4250 or 061 719 1000).
-- Durban Overport and Johannesburg stay open for orders over the holidays (closed on public holidays: 25 and 26 December, 1 January).
-- Online orders are still being processed (sunrose.co.za, or call or WhatsApp 067 090 4774).
+Sunrose Online branches (Durban Overport, Johannesburg and Pretoria):
+- Thursday 24 December: open 8am to 2:30pm
+- 25, 26 and 27 December: closed
+- 28, 29 and 30 December: open 8am to 4pm
+- Thursday 31 December: open 8am to 2:30pm
+- 1, 2 and 3 January 2027: closed
+- Monday 4 January 2027: normal hours again
+
+Maestro Paints (9 Maplefield Place, Umgeni Business Park): closes Thursday 24 December at 11am and reopens Monday 4 January 2027.
+
+Durban Springfield (Sunrose Wholesalers, hardware, building and decor): closed from Thursday 24 December 2026, reopens Monday 4 January 2027.
+
+While Springfield or Maestro Paints is closed, direct those customers to the Durban Overport branch for orders
+(280 Felix Dlamini Rd, Overport, call 072 558 4250 or 061 719 1000), on the days Overport is open.
+Online orders at sunrose.co.za are still taken over the holidays (call or WhatsApp 067 090 4774).
 
 ## Branch locations
 
