@@ -5,7 +5,7 @@
 import type { BranchKey } from './branches';
 import type { Category } from '@/lib/types';
 
-export const LOCATION_KEYS = ['overport', 'springfield', 'johannesburg', 'pretoria', 'online'] as const;
+export const LOCATION_KEYS = ['overport', 'springfield', 'maestro', 'johannesburg', 'pretoria', 'online'] as const;
 export type LocationKey = (typeof LOCATION_KEYS)[number];
 
 type Location = { title: string; lines: string[] };
@@ -27,6 +27,16 @@ export const LOCATIONS: Record<LocationKey, Location> = {
       '9 Maplefield Place, Springfield, Durban',
       'Call 073 451 6568 or 072 916 1786',
       'Map: https://www.google.com/maps/search/?api=1&query=Sunrose+Wholesalers%2C+9+Maplefield+Pl%2C+Durban+4051',
+    ],
+  },
+  maestro: {
+    title: 'Maestro Paints',
+    lines: [
+      '9 Maplefield Place, Umgeni Business Park, Durban',
+      'Call or WhatsApp 084 909 1786',
+      'info@sunrosewholesale.co.za',
+      'Products: https://maestropaint.co.za/collections/all',
+      'Map: https://www.google.com/maps/search/?api=1&query=9+Maplefield+Pl%2C+Umgeni+Business+Park%2C+Durban',
     ],
   },
   johannesburg: {
@@ -66,6 +76,14 @@ export const TEMP_CLOSURES: Closure[] = [
     notice:
       'Please note: our Springfield branch (Sunrose Wholesalers) is closed for the holidays and reopens on Monday 4 January, so please order through our Overport branch until then. Online orders are still being processed.',
   },
+  {
+    key: 'maestro',
+    from: '2026-12-24',
+    until: '2027-01-04', // same premises as Springfield (9 Maplefield Place)
+    redirectTo: 'overport',
+    notice:
+      'Please note: Maestro Paints (9 Maplefield Place) is closed for the holidays and reopens on Monday 4 January, so please order through our Overport branch until then.',
+  },
 ];
 
 function todaySA(): string {
@@ -80,7 +98,9 @@ export function activeClosures(): Closure[] {
 export function defaultLocations(branch: BranchKey, category?: Category): LocationKey[] {
   if (branch === 'johannesburg') return ['johannesburg'];
   if (branch === 'pretoria') return ['pretoria'];
-  if (category === 'hardware' || category === 'maestro') return ['springfield'];
+  if (branch === 'maestro') return ['maestro']; // Maestro Paints line
+  if (category === 'maestro') return ['maestro'];
+  if (category === 'hardware') return ['springfield'];
   return ['overport'];
 }
 
