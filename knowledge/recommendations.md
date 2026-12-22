@@ -9,7 +9,7 @@ so write product TYPES here, not prices. Sunrose: add, remove or reorder anythin
 - Pick the section that matches what the customer asked about or the business they're running.
 - Ask ONE of the discovery questions that you don't already know the answer to.
 - After you've shown them the main product, suggest 1 or 2 "goes well with" items once, and search for them with find_product.
-- New business? Check the combos in "Current specials": a combo is often better value than buying items one by one.
+- New business? Search the website for a matching combo with find_product (e.g. "butcher combo"): a combo is often better value than buying items one by one.
 
 ## Butchery (Butcherbros)
 
