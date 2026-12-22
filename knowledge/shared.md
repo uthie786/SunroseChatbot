@@ -12,7 +12,7 @@ Keep it as short bullet points. Anything not written here, the assistant says "a
 
 ## Holiday notice (temporary)
 
-- Durban Springfield (Sunrose Wholesalers, hardware, building, decor and Maestro paint) is CLOSED for the holidays from Wednesday 24 December 2026 and reopens on Monday 4 January 2027.
+- Durban Springfield (Sunrose Wholesalers, hardware, building and decor) and Maestro Paints (same premises, 9 Maplefield Place) are CLOSED for the holidays from Wednesday 24 December 2026 and reopen on Monday 4 January 2027.
   While it's closed, direct those customers to the Durban Overport branch for orders (280 Felix Dlamini Rd, Overport, call 072 558 4250 or 061 719 1000).
 - Durban Overport and Johannesburg stay open for orders over the holidays (closed on public holidays: 25 and 26 December, 1 January).
 - Online orders are still being processed (sunrose.co.za, or call or WhatsApp 067 090 4774).
