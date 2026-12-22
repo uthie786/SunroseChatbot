@@ -57,7 +57,7 @@ export const BRANCHES_BY_INBOX: Record<number, Branch> = {
   // Bot Test inbox.
       157844: durban,
   // Live WhatsApp inboxes. Remove the // at the start of a line on that branch's go-live day.
-      123456: maestro, // Maestro Paints WhatsApp
+      168722: maestro, // Maestro Paints WhatsApp
       157104: durban,       // Sunrose Online WhatsApp, 073 400 4991  (FILL IN inbox ID)
       158482: johannesburg, // Sunrose Johannesburg                   (FILL IN inbox ID)
   // 444444: pretoria,     // Sunrose Pretoria                       (FILL IN inbox ID)
