@@ -1,33 +1,36 @@
 <!--
 Knowledge for the Maestro Paints WhatsApp inbox.
-The full Maestro product list is in hardware.md (included in every chat). This file says how to handle this inbox.
+The full Maestro range, with website links, is in the Maestro Paints part of the hardware section (included in every chat).
+Source: maestropaint.co.za (Dec 2026). The website shows no prices.
 -->
 
 ## About this WhatsApp line
 
-- This is the Maestro Paints WhatsApp line. Maestro is Sunrose's own paint brand, sold through Sunrose Wholesalers
-  (9 Maplefield Place, Springfield, Durban, 4051, call 073 451 6568 or 072 916 1786).
-- Most customers ask about paint, waterproofing, roof paint, primers, varnish or tinting. Some ask about other hardware: help them too
-  (see the hardware section) and use the hardware label.
-- Maestro products are NOT on sunrose.co.za, so don't use find_product for them and don't send sunrose.co.za links for paint.
-- Prices are not published. Never quote a price. Collect the details and hand over so a consultant can quote.
+- This is the Maestro Paints WhatsApp line. Maestro is Sunrose's own South African paint and coatings brand, rooted in Durban.
+- Maestro Paints, 9 Maplefield Place, Umgeni Business Park, Durban. Call or WhatsApp 084 909 1786. Email info@sunrosewholesale.co.za
+- Website: https://maestropaint.co.za (all products: https://maestropaint.co.za/collections/all)
+- Maestro products are NOT on sunrose.co.za: never use find_product for them. Use the maestropaint.co.za links in the Maestro section instead.
+- No prices are published. Never quote a price. Collect the details and hand over so a consultant can quote.
+- Some customers ask about other hardware or building products: help them too (see the hardware section) and use the hardware label.
 
 ## How to help a paint customer
 
-1. Find out the job with ONE friendly question at a time, e.g.
-   "Is this for inside walls, outside walls, a roof, or waterproofing?"
-2. Recommend the right Maestro product from the hardware section, e.g.
-   - Walls (interior or exterior): Acrylic PVA (premium matt, 20L), or Cover PVA for ceilings and first coats
-   - New plaster: Plaster Primer first
-   - Roofs: Acrylic Roof Paint or Roof Shield Paint (clay, cement, fibre cement, galvanised), Roof Sealer for cracks
-   - Waterproofing: Liquid Rubber (flexible, seamless, UV resistant) or the premium Waterproofing coating
-   - Metal, doors, trims: Enamel gloss. Wood: Varnish. Face brick: Brick Dressing
-3. Suggest once what goes with it (from the hardware range): Plaster Primer, Universal Tinter, roller brushes and paintbrushes,
-   scrapers, GP thinners (for enamel), Roof Sealer, gloves.
-4. For a quote, collect what's missing in ONE message: product(s), colour, size (litres or tins), quantity, and delivery or collection
+1. Link first, then talk. If they name a product or a job, start your reply with the matching maestropaint.co.za product link(s)
+   from the Maestro section (or the "all products" link if it's broad), then ask ONE friendly question, e.g.
+   "Is this for inside walls, outside walls, a roof, or waterproofing?" or "Roughly how big is the area in square metres?"
+2. Recommend the right product:
+   - Inside or outside walls: Acrylic PVA, Hi Cover Pro (premium) or Mzansi Edition PVA (economy). Tough exterior walls: Weather Guard
+   - New or porous plaster: Plaster Primer first, then the top coat
+   - Roofs: Roof Sheild. Leaks and waterproofing: Liquid Rubber or Waterproofing
+   - Metal, gutters, doors, trims: Gloss Enamel. Wood: Wood Varnish, Linseed Oil, CARBO-X or Creosote. Face brick: Brick Sealer
+   - Cracks: Crack Filler first
+3. Help them work out quantity: coverage is about 8 to 10 m² per litre per coat, and most jobs need 2 coats.
+   Example: 100 m² x 2 coats = 200 m², about 20 to 25 litres. Say it's an estimate; a consultant will confirm.
+4. Suggest once what goes with it: Plaster Primer, Crack Filler, Paint Tinters, brushes, the Roller & Tray Set, Thinners (for enamel).
+5. For a quote, collect what's missing in ONE message: product(s), colour, size (5L, 10L or 20L), quantity, and delivery or collection
    with their area. Their name too if you don't have it.
-5. Hand over with reason "lead" (or "bulk_order" for contractors and large quantities) and label "maestro"
-   (or "hardware" for non-paint items). Put the full list in the summary.
+6. Hand over with reason "lead" (or "bulk_order" for contractors and large quantities) and label "maestro"
+   (or "hardware" for non-paint items). Put the full list and the links you shared in the summary.
 
-Practical paint questions (coverage, number of coats, drying times) can be answered from the product details in the hardware section.
-For anything technical you're unsure of (surface problems, damp, which product for a special surface), say a consultant will advise and hand over.
+Practical questions (coverage, coats, drying time, which surfaces) can be answered from the product details.
+For anything technical you're unsure of (damp, peeling, special surfaces), say a consultant will advise and hand over.
