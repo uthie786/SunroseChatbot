@@ -64,7 +64,8 @@ export const LOCATIONS: Record<LocationKey, Location> = {
 // If the AI didn't choose, show the branch this chat belongs to.
 // ---- Temporary closures (holidays etc.) ----
 // While a branch is closed, the "visit or call" block shows the redirect branch instead, with a short notice.
-// Dates are South African dates (YYYY-MM-DD). until: null = until further notice. Delete an entry once it's over.
+// South African dates (YYYY-MM-DD), or date and time (YYYY-MM-DDTHH:MM) to close part-way through a day.
+// until: null = until further notice. Delete an entry once it's over.
 type Closure = { key: LocationKey; from: string; until: string | null; redirectTo: LocationKey; notice: string };
 
 export const TEMP_CLOSURES: Closure[] = [
@@ -78,21 +79,35 @@ export const TEMP_CLOSURES: Closure[] = [
   },
   {
     key: 'maestro',
-    from: '2026-12-24',
+    from: '2026-12-24T11:00', // Maestro closes at 11am on 24 December
     until: '2027-01-04', // same premises as Springfield (9 Maplefield Place)
     redirectTo: 'overport',
     notice:
-      'Please note: Maestro Paints (9 Maplefield Place) is closed for the holidays and reopens on Monday 4 January, so please order through our Overport branch until then.',
+      'Please note: Maestro Paints (9 Maplefield Place) is closed for the holidays from 24 December at 11am and reopens on Monday 4 January, so please order through our Overport branch until then.',
   },
 ];
 
-function todaySA(): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Johannesburg' }).format(new Date()); // YYYY-MM-DD
+// Now in South Africa as "YYYY-MM-DDTHH:MM", so it compares with dates and date-times as text.
+function nowSA(): string {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Africa/Johannesburg',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(new Date())
+      .map((x) => [x.type, x.value]),
+  );
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
 }
 
 export function activeClosures(): Closure[] {
-  const today = todaySA();
-  return TEMP_CLOSURES.filter((c) => today >= c.from && (!c.until || today < c.until));
+  const now = nowSA();
+  return TEMP_CLOSURES.filter((c) => now >= c.from && (!c.until || now < c.until));
 }
 
 export function defaultLocations(branch: BranchKey, category?: Category): LocationKey[] {
