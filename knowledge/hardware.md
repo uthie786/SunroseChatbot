@@ -21,14 +21,46 @@ The catalogues have NO prices: never quote a price for these products; a consult
 
 ## Maestro Paints (Sunrose's own paint brand)
 
-- Acrylic PVA, interior and exterior, premium matt, 20L. Colours: white, cream, peach, yellow, violet, pink, blue, grey. Touch dry 1 hour, recoat 2 to 4 hours, full cure 7 days.
-- Cover PVA: matt, for walls and ceilings, can be a first coat. Colours include white, cream, blue, yellow, gold, green, black, greystone.
-- Enamel gloss: interior and exterior oil-based gloss, many colours (e.g. maroon, cream, black, grey, brown, blue, peach, pink, red, white, yellow).
-- Liquid Rubber waterproof coating: flexible, seamless, UV resistant. Colours: red, burgundy, charcoal, grey, black, green. 2 coats, dries in 24 hours.
-- Waterproofing (premium coating), Plaster Primer (white, interior and exterior), Universal Tinter, Roof Sealer (200ml, 500ml).
-- Brick Dressing (acrylic brick sealer): 1L, 5L.
-- Acrylic Roof Paint: 1L, 5L. Roof Shield Paint (water-based, for clay, cement, fibre cement and galvanised roofs): 1L, 5L.
-- Hi-Ding extra thick matt: 500ml, 1L, 5L. Varnish for wood: 500ml, 1L, 5L.
+- Website: https://maestropaint.co.za (all products: https://maestropaint.co.za/collections/all)
+- Maestro Paints, 9 Maplefield Place, Umgeni Business Park, Durban. Call or WhatsApp 084 909 1786. Email info@sunrosewholesale.co.za
+- The website has NO prices and no online checkout: customers "Enquire Now" or WhatsApp. Never quote a price; collect the details and hand over for a quote.
+- Share the exact product links below (they don't match the product names, so copy them exactly). Colours on screen are a guide only.
+- Most Maestro paints: coverage 8 to 10 m² per litre per coat, touch dry in about 1 hour, apply by brush, roller or spray on clean, dry surfaces.
+
+Paints
+- Acrylic PVA (interior and exterior, matt; plaster, concrete, fibre cement, ceiling boards): 5L, 10L, 20L. White, cream, peach, yellow, violet, pink, blue, grey. https://maestropaint.co.za/products/acrylic-pva-copy
+- Hi Cover Pro, premium acrylic (matt, interior and exterior, walls and ceilings): 5L, 10L, 20L. Same colours as Acrylic PVA. https://maestropaint.co.za/products/acrylic-pva-interior-and-exterior-copy
+- Mzansi Edition PVA (premium economy range, matt, washable, interior and exterior): 5L, 10L, 20L. Same colours. https://maestropaint.co.za/products/acrylic-pva-interior-and-exterior-copy-1
+- Weather Guard (tough exterior wall paint, UV and moisture resistant; also interior): 5L, 10L, 20L. Grey, charcoal, black, red, blue, pink, yellow, white, green, peach, cream. https://maestropaint.co.za/products/roof-sheild-copy
+- Plaster Primer (seals new or porous plaster before the top coat, interior and exterior): 5L, 20L. White. https://maestropaint.co.za/products/gloss-enamel-copy
+- Gloss Enamel (solvent-based, high gloss; metal, gutters, timber, concrete, roof tiles): 5L. Black, burgundy, red, green, brown, midnight blue, bronze, grey, orange. https://maestropaint.co.za/products/roof-sheild-copy-1
+- Roof Sheild (roof coating, UV resistant, flexible; concrete, fibre cement, tiles, metal): 5L, 10L, 20L. Grey, charcoal, black, burgundy, red, green. https://maestropaint.co.za/products/waterproofing-copy
+- Liquid Rubber (flexible waterproof coating for roofs, walls, concrete): 5L, 10L, 20L. Grey, charcoal, black, burgundy, red, green. https://maestropaint.co.za/products/hi-cover-pro-premium-acrylic-paint-copy
+- Waterproofing (flexible, weather and UV resistant waterproof coating): 5L, 10L, 20L. Grey, charcoal, black, burgundy, red, green. https://maestropaint.co.za/products/liquid-rubber-copy
+- Brick Sealer (protects brickwork from moisture and weathering): 20L. Black. https://maestropaint.co.za/products/plaster-primer-copy
+- Wood Varnish (clear; gloss, satin or matt; interior and exterior wood): 20L. https://maestropaint.co.za/products/brick-sealer-copy
+
+Surface repair, adhesives and solvents
+- Crack Filler: https://maestropaint.co.za/products/acrylic-pva-2-copy-copy
+- Tile Grout: https://maestropaint.co.za/products/crack-filler-copy
+- Tile Bond: https://maestropaint.co.za/products/turpentine-copy
+- Key Coat: https://maestropaint.co.za/products/plaster-key-copy
+- Plaster Key: https://maestropaint.co.za/products/tile-bond-copy
+- Cornice Adhesive: https://maestropaint.co.za/products/key-coat-copy
+- Thinners: https://maestropaint.co.za/products/paint-tinters-copy
+- Turpentine: https://maestropaint.co.za/products/thinners-copy
+
+Specialty chemicals
+- CARBO-X carbolineum wood preservative: https://maestropaint.co.za/products/creosote-wood-preservative-copy
+- Creosote wood preservative: https://maestropaint.co.za/products/key-coat-copy-1
+- Linseed Oil (wood care): https://maestropaint.co.za/products/carbo-x-carbolineum-wood-preservative-copy
+- Soil Poison (termite and soil pest treatment): https://maestropaint.co.za/products/linseed-oil-wood-care-protection-copy
+- Drain X (industrial drain cleaner): https://maestropaint.co.za/products/soil-poison-termite-soil-pest-treatment-copy
+
+Accessories
+- Paint Tinters (50ml; tint water-based PVA and acrylic; many colours): https://maestropaint.co.za/products/acrylic-pva-3
+- Paint brushes: 1" (25.4mm) https://maestropaint.co.za/products/paint-tinters-copy-1 , 1½" (38.1mm) https://maestropaint.co.za/products/maestro-1-paint-brush-25-4mm-copy , 3" (76.2mm) https://maestropaint.co.za/products/maestro-1-paint-brush-38-1mm-copy
+- Paint Roller & Tray Set: https://maestropaint.co.za/products/maestro-3-paint-brush-76-2mm-copy
 
 ## Chemicals (O-Kart collection), several sizes
 
