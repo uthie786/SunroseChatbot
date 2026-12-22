@@ -10,7 +10,7 @@
 // Leave a value as undefined if you don't use it.
 // Any inbox NOT listed in BRANCHES_BY_INBOX is ignored by the bot.
 
-export type BranchKey = 'durban' | 'johannesburg' | 'pretoria';
+export type BranchKey = 'durban' | 'johannesburg' | 'pretoria' | 'maestro';
 
 export type Branch = {
   key: BranchKey;
@@ -45,13 +45,19 @@ const pretoria: Branch = {
   assigneeId: undefined, // FILL IN later: Pretoria agent ID
 };
 
+const maestro: Branch = {
+  key: 'maestro',
+  name: 'Maestro Paints',
+  knowledgeFile: 'maestro.md',
+  teamId: undefined,
+  assigneeId: 'admin', // who gets Maestro handovers (see below)
+};
+
 export const BRANCHES_BY_INBOX: Record<number, Branch> = {
   // Bot Test inbox.
-  // Change "durban" to johannesburg or pretoria to test those branches.
-  157844: durban,
-  
-
+      157844: durban,
   // Live WhatsApp inboxes. Remove the // at the start of a line on that branch's go-live day.
+      123456: maestro, // Maestro Paints WhatsApp
       157104: durban,       // Sunrose Online WhatsApp, 073 400 4991  (FILL IN inbox ID)
       158482: johannesburg, // Sunrose Johannesburg                   (FILL IN inbox ID)
   // 444444: pretoria,     // Sunrose Pretoria                       (FILL IN inbox ID)
