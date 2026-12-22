@@ -14,18 +14,34 @@ class ChatwootError extends Error {
   }
 }
 
+const MAX_RETRIES = 3;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 async function cw(path: string, token: string, method: Method = 'GET', body?: unknown) {
   if (!ACCOUNT) throw new Error('CHATWOOT_ACCOUNT_ID is not set');
-  const res = await fetch(`${BASE}/api/v1/accounts/${ACCOUNT}${path}`, {
-    method,
-    headers: { 'Content-Type': 'application/json', api_access_token: token },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  const text = await res.text();
-  if (!res.ok) {
-    throw new ChatwootError(res.status, `Chatwoot ${method} ${path} -> ${res.status}: ${text.slice(0, 300)}`);
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(`${BASE}/api/v1/accounts/${ACCOUNT}${path}`, {
+      method,
+      headers: { 'Content-Type': 'application/json', api_access_token: token },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const text = await res.text();
+    // Too many requests: wait as long as Chatwoot asks (usually 1 second), then try again.
+    if (res.status === 429 && attempt < MAX_RETRIES) {
+      let wait = Number(res.headers.get('retry-after'));
+      try {
+        wait = Number(JSON.parse(text)?.retry_after) || wait;
+      } catch {
+        // not JSON
+      }
+      await sleep(Math.min(Math.max(wait || 1, 1), 10) * 1000 + 200);
+      continue;
+    }
+    if (!res.ok) {
+      throw new ChatwootError(res.status, `Chatwoot ${method} ${path} -> ${res.status}: ${text.slice(0, 300)}`);
+    }
+    return text ? JSON.parse(text) : null;
   }
-  return text ? JSON.parse(text) : null;
 }
 
 // Try with the bot token first (so actions show as the bot); fall back to the admin token
