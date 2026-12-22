@@ -93,7 +93,7 @@ export async function handleEvent(body: ChatwootEvent) {
       return;
     }
 
-    const hours = getBusinessStatus();
+    const hours = getBusinessStatus(new Date(), branch.key);
 
     // 5. Catalogue orders arrive with no text: turn the items into text the AI can read.
     let content = (body.content ?? '').trim();
@@ -249,7 +249,7 @@ async function handOver(
   // Always end with where to visit or call (the AI picks the branch, otherwise this chat's branch).
   const visit = visitText(
     d.visitBranches?.length ? d.visitBranches : defaultLocations(branch.key, d.category),
-    getBusinessStatus().isOpen,
+    getBusinessStatus(new Date(), branch.key).isOpen,
   );
   await sendReply(conversationId, `${d.messageToCustomer.trim()}\n\n${visit}`);
 
@@ -303,7 +303,7 @@ async function closeJunk(conversationId: number) {
 
 async function fallback(conversationId: number, branch: Branch) {
   // Let the customer know someone will reply, so they aren't left with silence.
-  const hours = getBusinessStatus();
+  const hours = getBusinessStatus(new Date(), branch.key);
   await sendReply(
     conversationId,
     (hours.isOpen
