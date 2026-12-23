@@ -102,9 +102,32 @@ export async function getConversationInfo(
   return { status: data?.status, createdAt };
 }
 
+// Adds tracking tags to every Sunrose / Maestro website link the bot sends, so website orders from
+// the bot show up in WooCommerce Order Attribution and Google Analytics as source "whatsapp", medium "chatbot".
+// utm_term carries the Chatwoot chat number, so an order can be matched back to its chat.
+const TRACKED_SITES = /https?:\/\/(www\.)?(sunrose\.co\.za|maestropaint\.co\.za)\/[^\s)>\]]*/gi;
+
+export function tagLinks(text: string, conversationId: number): string {
+  return text.replace(TRACKED_SITES, (raw) => {
+    const trail = raw.match(/[.,!?;:]+$/)?.[0] ?? ''; // keep punctuation outside the link
+    const link = trail ? raw.slice(0, -trail.length) : raw;
+    try {
+      const url = new URL(link);
+      if (url.searchParams.has('utm_source')) return raw; // already tagged
+      url.searchParams.set('utm_source', 'whatsapp');
+      url.searchParams.set('utm_medium', 'chatbot');
+      url.searchParams.set('utm_campaign', 'sunrose-ai-bot');
+      url.searchParams.set('utm_term', `chat-${conversationId}`);
+      return url.toString() + trail;
+    } catch {
+      return raw;
+    }
+  });
+}
+
 export async function sendReply(conversationId: number, content: string) {
   return cwAsBot(`/conversations/${conversationId}/messages`, 'POST', {
-    content,
+    content: tagLinks(content, conversationId),
     message_type: 'outgoing',
     private: false,
   });
