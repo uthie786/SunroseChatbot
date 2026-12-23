@@ -176,10 +176,23 @@ export async function handleEvent(body: ChatwootEvent) {
       if (last && last.role === 'user' && !last.content.includes(catalogueOrder)) last.content += `\n${catalogueOrder}`;
     }
     const rightNow = [businessStatusText(hours), adContextText(ad)].filter(Boolean).join('\n\n');
-    const decision: Decision =
+    let decision: Decision =
       process.env.BOT_MODE === 'live'
         ? await decide(buildSystemPrompt(branch), rightNow, turns)
         : mockDecide(turns, hours);
+
+    // Don't hand over a buying enquiry on the bot's very first reply: help first (deal, link, online ordering),
+    // so customers can buy straight away, especially after hours. Ask the AI once more with a nudge.
+    const botHasReplied = history.some((m) => isOutgoing(m) && !m.private);
+    if (
+      process.env.BOT_MODE === 'live' &&
+      decision.type === 'hand_over' &&
+      !botHasReplied &&
+      (decision.reason === 'lead' || decision.reason === 'unsure')
+    ) {
+      log('first reply was a handover, asking the AI to help first');
+      decision = await decide(buildSystemPrompt(branch), `${rightNow}\n\n${FIRST_REPLY_NUDGE(hours.isOpen)}`, turns);
+    }
 
     // 7. Carry it out.
     if (decision.type === 'reply') {
@@ -250,6 +263,20 @@ function labelsFor(d: Extract<Decision, { type: 'hand_over' }>): string[] {
   return [...(byReason[d.reason] ?? ['lead']), d.category];
 }
 
+const FIRST_REPLY_NUDGE = (isOpen: boolean) =>
+  [
+    '## Important for this reply',
+    "This is the customer's first message and you haven't replied yet. Do NOT hand over in this reply unless they asked for a person,",
+    'have a complaint or a problem with an order. Instead help first:',
+    '- Name the product or deal they asked about (from their message or the ad), with the price if the ad or the website gives it.',
+    '- Start with the website link: use find_product (or the deal link in the knowledge) for that product or deal.',
+    isOpen
+      ? '- Say they can order online straight away, or a consultant can help them order.'
+      : "- Say we're closed right now, but they can order online on the website any time, right now, and a consultant will reply when we open.",
+    '- Ask ONE short question (e.g. delivery or collection, and their area, or if they want a consultant to quote).',
+    ""I'd like a quote for <deal>" from an ad means they want the price and details: give them, don't hand over yet.",
+  ].join('\n');
+
 async function handOver(
   conversationId: number,
   branch: Branch,
@@ -260,7 +287,13 @@ async function handOver(
     d.visitBranches?.length ? d.visitBranches : defaultLocations(branch.key, d.category),
     getBusinessStatus(new Date(), branch.key).isOpen,
   );
-  await sendReply(conversationId, `${d.messageToCustomer.trim()}\n\n${visit}`);
+  const st = getBusinessStatus(new Date(), branch.key);
+  const message =
+    d.messageToCustomer.trim() ||
+    (st.isOpen
+      ? 'Thanks! A Sunrose consultant will continue this chat shortly.'
+      : `Thanks! We're closed right now, so a Sunrose consultant will reply ${st.nextOpenText}. You can also order online any time at sunrose.co.za.`);
+  await sendReply(conversationId, `${message}\n\n${visit}`);
 
   await addLabels(conversationId, labelsFor(d)).catch((e) => console.error('[bot] labels failed:', e));
   if (d.reason === 'bulk_order') {
