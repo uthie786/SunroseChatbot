@@ -71,8 +71,9 @@ const TOOLS: Anthropic.Tool[] = [
         message_to_customer: {
           type: 'string',
           description:
-            'Short message telling the customer what happens next. If Sunrose is OPEN: a consultant will continue the chat. ' +
-            'If CLOSED: the team is closed and a consultant will reply at the next opening time (say when). Never say "now" or "shortly" when closed. ' +
+            'Short message telling the customer what happens next. Name the product or deal they asked about, and keep any website link you sent. ' +
+            'If Sunrose is OPEN: a consultant will continue the chat. ' +
+            'If CLOSED: say we are closed right now, a consultant will reply at the next opening time (say when), and they can order online any time on the website. Never say "now" or "shortly" when closed. ' +
             'Do NOT include addresses, phone numbers or map links: the system adds the visit-or-call details for visit_branches automatically.',
         },
         visit_branches: {
@@ -192,8 +193,7 @@ async function ask(
         quantity: input.quantity,
         use: input.use,
         summary: input.summary ?? '',
-        messageToCustomer:
-          input.message_to_customer ?? 'Thanks! A Sunrose consultant will continue this chat shortly.',
+        messageToCustomer: input.message_to_customer ?? '', // empty = the handler writes an hours-aware default
         visitBranches,
       };
     }
