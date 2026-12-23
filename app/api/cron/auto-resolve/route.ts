@@ -20,7 +20,7 @@ const QUIET_HOURS = Number(process.env.AUTO_RESOLVE_HOURS ?? 24);
 const STALE_DAYS = Number(process.env.STALE_DAYS ?? 7);
 const STALE_INCLUDE_OPEN = process.env.STALE_INCLUDE_OPEN !== 'false';
 const MAX_PAGES = 80; // 25 chats per page
-const SCAN_TIME_MS = 30_000;
+const SCAN_TIME_MS = 35_000;
 const TOTAL_TIME_MS = 52_000;
 const BATCH = 100;
 
@@ -72,6 +72,7 @@ export async function GET(req: NextRequest) {
           scanComplete = false;
           break scan;
         }
+        if (page > 1) await new Promise((r) => setTimeout(r, 250)); // go easy on Chatwoot's rate limit
         const convs = (await listConversations(inboxId, status, page).catch((e) => {
           console.error(`[cron] list inbox ${inboxId} ${status} p${page} failed:`, e);
           return [];
