@@ -105,14 +105,17 @@ export async function getConversationInfo(
 // Adds tracking tags to every Sunrose / Maestro website link the bot sends, so website orders from
 // the bot show up in WooCommerce Order Attribution and Google Analytics as source "whatsapp", medium "chatbot".
 // utm_term carries the Chatwoot chat number, so an order can be matched back to its chat.
-const TRACKED_SITES = /https?:\/\/(www\.)?(sunrose\.co\.za|maestropaint\.co\.za)\/[^\s)>\]]*/gi;
+// Full links (https://...) and bare ones ("sunrose.co.za", "www.sunrose.co.za/shop"), but not email addresses
+// (aslam@sunrose.co.za) or other domains that merely end in sunrose.co.za.
+const TRACKED_SITES =
+  /(?<![@\w.\/-])(?:https?:\/\/)?(?:www\.)?(?:sunrose\.co\.za|maestropaint\.co\.za)(?![\w-])(?:\/[^\s)>\]]*)?/gi;
 
 export function tagLinks(text: string, conversationId: number): string {
   return text.replace(TRACKED_SITES, (raw) => {
     const trail = raw.match(/[.,!?;:]+$/)?.[0] ?? ''; // keep punctuation outside the link
     const link = trail ? raw.slice(0, -trail.length) : raw;
     try {
-      const url = new URL(link);
+      const url = new URL(/^https?:\/\//i.test(link) ? link : `https://${link.toLowerCase().startsWith('www.') || link.toLowerCase().startsWith('maestropaint') ? '' : 'www.'}${link}`);
       if (url.searchParams.has('utm_source')) return raw; // already tagged
       url.searchParams.set('utm_source', 'whatsapp');
       url.searchParams.set('utm_medium', 'chatbot');
