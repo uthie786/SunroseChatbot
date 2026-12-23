@@ -110,6 +110,15 @@ export async function handleEvent(body: ChatwootEvent) {
         catalogueOrder = orderText(order);
         content = catalogueOrder;
         log(`catalogue order with ${order.items.length} item(s)`);
+      } else if (
+        isUnsupported(body.content_attributes) ||
+        isUnsupported(latestMsg?.content_attributes)
+      ) {
+        // WhatsApp coexistence: Meta often withholds a customer's FIRST message to the number
+        // ("Message content unavailable", error 131060). Their next messages come through fine,
+        // so let the AI greet them (or answer the ad they tapped) instead of handing over.
+        content = UNAVAILABLE_NOTE;
+        log('message content unavailable (WhatsApp coexistence), replying anyway');
       } else {
         // Shows us where Chatwoot keeps the details if a catalogue order is ever missed.
         log(
@@ -294,6 +303,15 @@ async function resolveSelfServed(conversationId: number, history: CwMessage[], m
 
 export function botSentLink(history: CwMessage[]) {
   return history.some((m) => isOutgoing(m) && !m.private && /sunrose(wholesale)?\.co\.za\//i.test(m.content ?? ''));
+}
+
+const UNAVAILABLE_NOTE =
+  "[WhatsApp didn't pass on the content of this message: it can't be read. " +
+  'It is usually the first message a customer sends us. Follow "Unreadable messages" in your instructions.]';
+
+// Chatwoot marks messages Meta didn't provide with content_attributes.is_unsupported = true.
+function isUnsupported(attrs: unknown): boolean {
+  return !!attrs && typeof attrs === 'object' && (attrs as Record<string, unknown>).is_unsupported === true;
 }
 
 async function closeJunk(conversationId: number) {
