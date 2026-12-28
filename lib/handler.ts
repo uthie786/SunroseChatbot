@@ -133,7 +133,18 @@ export async function handleEvent(body: ChatwootEvent) {
       }
     }
 
-    // Voice notes, photos and files: the bot can't read them, so hand over.
+    // A photo or file sent together with a text question (e.g. a screenshot of the ad): answer the text
+    // instead of handing over, and tell the AI there's also something it can't see.
+    if (!content) {
+      const recent = toTurns(history, '');
+      const last = recent.at(-1);
+      if (last && last.role === 'user' && last.content.trim()) {
+        content = '[The customer also sent a photo, voice note or file, which you cannot see.]';
+        log('media sent with a text question, answering the text');
+      }
+    }
+
+    // Voice notes, photos and files on their own: the bot can't read them, so hand over.
     if (!content) {
       await handOver(conversationId, branch, {
         type: 'hand_over',
@@ -188,7 +199,9 @@ export async function handleEvent(body: ChatwootEvent) {
       process.env.BOT_MODE === 'live' &&
       decision.type === 'hand_over' &&
       !botHasReplied &&
-      (decision.reason === 'lead' || decision.reason === 'unsure')
+      (decision.reason === 'lead' ||
+        decision.reason === 'unsure' ||
+        (decision.reason === 'unknown_deal' && !!ad)) // a Sunrose ad is never an unknown deal
     ) {
       log('first reply was a handover, asking the AI to help first');
       decision = await decide(buildSystemPrompt(branch), `${rightNow}\n\n${FIRST_REPLY_NUDGE(hours.isOpen)}`, turns);
