@@ -287,7 +287,9 @@ const FIRST_REPLY_NUDGE = (isOpen: boolean) =>
       ? '- Say they can order online straight away, or a consultant can help them order.'
       : "- Say we're closed right now, but they can order online on the website any time, right now, and a consultant will reply when we open.",
     '- Ask ONE short question (e.g. delivery or collection, and their area, or if they want a consultant to quote).',
-    ""I'd like a quote for <deal>" from an ad means they want the price and details: give them, don't hand over yet.",
+    `"I'd like a quote for <deal>" from an ad means they want the price and details: give them, don't hand over yet.`,
+    'If the customer came from a Sunrose ad, the deal is real and current: use the price in the ad or their message. Never treat it as an unknown deal',
+    'and never ask for a screenshot. If the website search finds no exact product, send the closest category link or the search_page_url.',
   ].join('\n');
 
 async function handOver(
