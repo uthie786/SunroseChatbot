@@ -21,13 +21,17 @@ function getClient() {
 export async function decide(system: string, rightNow: string, turns: Turn[]): Promise<Decision> {
   const first = await ask(system, rightNow, turns, false);
   if (first) return first;
-  // Rarely Claude answers with nothing at all. Try once more, this time requiring a tool call,
+  // Rarely Claude answers with nothing at all. Try once more with a firm reminder,
   // so the worst case is a normal handover with a summary instead of a silent chat.
-  console.warn('[bot] Claude returned nothing, retrying with a required tool call');
+  console.warn('[bot] Claude returned nothing, retrying with a reminder');
   const second = await ask(system, rightNow, turns, true);
   if (second) return second;
   throw new Error('Claude returned no text and no tool call (twice)');
 }
+
+const EMPTY_RETRY_NOTE =
+  '## Important\nYour previous answer was empty. Now either write your reply to the customer, ' +
+  'or call hand_over, resolve_chat or close_junk. Do not answer with nothing.';
 
 const TOOLS: Anthropic.Tool[] = [
   {
@@ -128,18 +132,20 @@ async function ask(
   const messages: Anthropic.MessageParam[] = turns.map((t) => ({ role: t.role, content: t.content }));
   let res!: Anthropic.Message;
 
+  // The tools list must stay EXACTLY the same on every call of one conversation turn: Claude's thinking
+  // is tied to it, and a changed list makes the API refuse the request ("thinking block ... tools list differs").
+  // So the search limit is enforced by answering extra searches with "limit reached", not by removing the tool.
   for (let round = 0; ; round++) {
     const canSearch = round < MAX_SEARCH_ROUNDS;
     res = await getClient().messages.create({
       model: MODEL,
-      max_tokens: 900,
+      max_tokens: 1500,
       system: [
         { type: 'text', text: system, cache_control: { type: 'ephemeral' } },
-        { type: 'text', text: rightNow },
+        { type: 'text', text: forceTool ? `${rightNow}\n\n${EMPTY_RETRY_NOTE}` : rightNow },
       ],
       messages,
-      tools: canSearch ? TOOLS : TOOLS.filter((t) => t.name !== 'find_product'),
-      ...(forceTool ? { tool_choice: { type: 'any' as const } } : {}),
+      tools: TOOLS,
     });
 
     // Product searches: run them, give Claude the results, and ask again.
@@ -147,11 +153,18 @@ async function ask(
       (b): b is Anthropic.ToolUseBlock => b.type === 'tool_use' && b.name === 'find_product',
     );
     const final = res.content.some((b) => b.type === 'tool_use' && b.name !== 'find_product');
-    if (!searches.length || final || !canSearch) break;
+    if (!searches.length || final || round >= MAX_SEARCH_ROUNDS + 1) break;
 
-    messages.push({ role: 'assistant', content: res.content });
+    messages.push({ role: 'assistant', content: res.content }); // passed back unchanged, thinking included
     const results = await Promise.all(
       searches.map(async (b) => {
+        if (!canSearch) {
+          return {
+            type: 'tool_result' as const,
+            tool_use_id: b.id,
+            content: 'Search limit reached for this message. Reply now with what you already found, or call hand_over.',
+          };
+        }
         const query = String((b.input as { query?: unknown })?.query ?? '');
         const found = await findProducts(query);
         console.log(
@@ -174,7 +187,8 @@ async function ask(
     messages.push({ role: 'user', content: results });
   }
 
-  const toolUse = res.content.find((block) => block.type === 'tool_use');
+  // The decision tool (hand_over, resolve_chat, close_junk), ignoring any leftover product search.
+  const toolUse = res.content.find((block) => block.type === 'tool_use' && block.name !== 'find_product');
   if (toolUse && toolUse.type === 'tool_use') {
     const input = (toolUse.input ?? {}) as Record<string, string | undefined>;
     const rawVisit = (toolUse.input as { visit_branches?: unknown } | undefined)?.visit_branches;
