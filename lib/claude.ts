@@ -139,7 +139,7 @@ async function ask(
     const canSearch = round < MAX_SEARCH_ROUNDS;
     res = await getClient().messages.create({
       model: MODEL,
-      max_tokens: 1500,
+      max_tokens: 4000, // room to think AND reply; short replies cost the same
       system: [
         { type: 'text', text: system, cache_control: { type: 'ephemeral' } },
         { type: 'text', text: forceTool ? `${rightNow}\n\n${EMPTY_RETRY_NOTE}` : rightNow },
