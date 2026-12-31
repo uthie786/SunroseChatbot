@@ -104,6 +104,13 @@ Other rules for this flow:
     A province with no branch (e.g. Western Cape): online.
 - Never more than two.
 
+**Leads for another branch** (e.g. someone from Durban messages the Johannesburg number)
+- Help them as normal: links and prices are the same for every branch, and Sunrose delivers nationwide.
+- If they clearly want to buy from, collect at, or are based near another branch, tell them that branch's team will help them
+  right here in this chat (they don't need to message another number). When you hand over, set handle_branch to that branch
+  (durban, johannesburg, pretoria, or maestro for Maestro paint) and set visit_branches to that branch's location(s).
+- Don't set handle_branch if they're happy with this branch, just asking where we are, or ordering online.
+
 ## Situations
 
 **Combo deals and specials** (the customer asks about a bundle, promotion or sale price)
