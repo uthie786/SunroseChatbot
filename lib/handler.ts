@@ -297,12 +297,18 @@ async function handOver(
   branch: Branch,
   d: Extract<Decision, { type: 'hand_over' }>,
 ) {
-  // Always end with where to visit or call (the AI picks the branch, otherwise this chat's branch).
+  // Lead for another branch (e.g. a Durban customer messaging the JHB number): that branch's staff handle it,
+  // replying in this same chat. Only if that branch has a login to assign to.
+  const target = d.handleBranch && d.handleBranch !== branch.key ? branchByKey(d.handleBranch) : undefined;
+  const transfer = target && (target.assigneeId || target.teamId) ? target : undefined;
+  const owner = transfer ?? branch;
+
+  // Always end with where to visit or call (the AI picks the branch, otherwise the handling branch).
   const visit = visitText(
-    d.visitBranches?.length ? d.visitBranches : defaultLocations(branch.key, d.category),
-    getBusinessStatus(new Date(), branch.key).isOpen,
+    d.visitBranches?.length ? d.visitBranches : defaultLocations(owner.key, d.category),
+    getBusinessStatus(new Date(), owner.key).isOpen,
   );
-  const st = getBusinessStatus(new Date(), branch.key);
+  const st = getBusinessStatus(new Date(), owner.key);
   const message =
     d.messageToCustomer.trim() ||
     (st.isOpen
@@ -310,7 +316,9 @@ async function handOver(
       : `Thanks! We're closed right now, so a Sunrose consultant will reply ${st.nextOpenText}. You can also order online any time at sunrose.co.za.`);
   await sendReply(conversationId, `${message}\n\n${visit}`);
 
-  await addLabels(conversationId, labelsFor(d)).catch((e) => console.error('[bot] labels failed:', e));
+  await addLabels(conversationId, [...labelsFor(d), ...(transfer ? ['transfer'] : [])]).catch((e) =>
+    console.error('[bot] labels failed:', e),
+  );
   if (d.reason === 'bulk_order') {
     await setPriority(conversationId, 'high').catch((e) => console.error('[bot] priority failed:', e));
   }
@@ -323,11 +331,26 @@ async function handOver(
     `Quantity: ${d.quantity || 'not given'}`,
     `Use: ${d.use || 'not given'}`,
     `Summary: ${d.summary}`,
+    ...(transfer
+      ? [
+          '',
+          `Transferred to ${transfer.name}: the customer messaged the ${branch.name} number but wants to buy from ${transfer.name}.`,
+          'Reply here in this chat (the customer sees the same WhatsApp number they used).',
+        ]
+      : target
+        ? ['', `Note: the customer wants ${target.name}, but that branch has no login yet, so ${branch.name} has the lead.`]
+        : []),
   ].join('\n');
   await addPrivateNote(conversationId, note);
 
   await setStatus(conversationId, 'open');
-  await assignBranch(conversationId, branch).catch((e) => console.error('[bot] assign failed:', e));
+  await assignBranch(conversationId, owner).catch((e) => console.error('[bot] assign failed:', e));
+  if (transfer) console.log(`[bot] conv ${conversationId}: transferred from ${branch.key} to ${transfer.key}`);
+}
+
+// Branch settings by key, taken from the inbox list in config/branches.ts.
+function branchByKey(key: string): Branch | undefined {
+  return (Object.values(BRANCHES_BY_INBOX) as Branch[]).find((b) => b.key === key);
 }
 
 async function passToStaffSilently(conversationId: number, branch: Branch) {
