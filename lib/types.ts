@@ -1,4 +1,5 @@
 import type { LocationKey } from '@/config/locations';
+import type { BranchKey } from '@/config/branches';
 
 export type Turn = { role: 'user' | 'assistant'; content: string };
 
@@ -44,6 +45,7 @@ export type Decision =
       summary: string;
       messageToCustomer: string;
       visitBranches?: LocationKey[]; // branches to show for visiting or calling
+      handleBranch?: BranchKey; // another branch should handle this lead (customer buying from there)
     }
   | { type: 'close_junk'; reason: string }
   | { type: 'resolve'; reason: string; messageToCustomer: string }; // customer is sorted, no staff needed
