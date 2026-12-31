@@ -80,6 +80,13 @@ const TOOLS: Anthropic.Tool[] = [
             'If CLOSED: say we are closed right now, a consultant will reply at the next opening time (say when), and they can order online any time on the website. Never say "now" or "shortly" when closed. ' +
             'Do NOT include addresses, phone numbers or map links: the system adds the visit-or-call details for visit_branches automatically.',
         },
+        handle_branch: {
+          type: 'string',
+          enum: ['durban', 'johannesburg', 'pretoria', 'maestro'],
+          description:
+            'Only when ANOTHER branch should handle this lead: the customer clearly wants to buy from, collect at, or is based near a ' +
+            'different branch than the one this chat belongs to (see "Leads for another branch"). Leave out otherwise.',
+        },
         visit_branches: {
           type: 'array',
           items: { type: 'string', enum: [...LOCATION_KEYS] },
@@ -209,6 +216,9 @@ async function ask(
         summary: input.summary ?? '',
         messageToCustomer: input.message_to_customer ?? '', // empty = the handler writes an hours-aware default
         visitBranches,
+        handleBranch: (['durban', 'johannesburg', 'pretoria', 'maestro'] as const).find(
+          (k) => k === (toolUse.input as { handle_branch?: unknown } | undefined)?.handle_branch,
+        ),
       };
     }
     if (toolUse.name === 'resolve_chat') {
