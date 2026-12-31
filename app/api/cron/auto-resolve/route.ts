@@ -3,7 +3,7 @@ import { BRANCHES_BY_INBOX } from '@/config/branches';
 import { addLabels, bulkUpdate, listConversations, setStatus } from '@/lib/chatwoot';
 
 export const runtime = 'nodejs';
-export const maxDuration = 60;
+export const maxDuration = 300; // Vercel Pro allows up to 5 minutes; the job stops itself well before that
 
 // Daily clean-up job (Vercel Cron, see vercel.json). Two rules:
 //
@@ -20,8 +20,8 @@ const QUIET_HOURS = Number(process.env.AUTO_RESOLVE_HOURS ?? 24);
 const STALE_DAYS = Number(process.env.STALE_DAYS ?? 7);
 const STALE_INCLUDE_OPEN = process.env.STALE_INCLUDE_OPEN !== 'false';
 const MAX_PAGES = 80; // 25 chats per page
-const SCAN_TIME_MS = 35_000;
-const TOTAL_TIME_MS = 52_000;
+const SCAN_TIME_MS = 150_000; // stop scanning after 2.5 minutes
+const TOTAL_TIME_MS = 240_000; // stop closing after 4 minutes
 const BATCH = 100;
 
 type Msg = { message_type?: number; created_at?: number; private?: boolean; content?: string | null };
